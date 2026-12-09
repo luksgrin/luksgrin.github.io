@@ -727,6 +727,13 @@ a:hover {
 }
 .poap-card:hover .poap-cta { color: #ffff66; text-shadow: 0 0 6px #ffff66; }
 
+/* Monad card reuses the .poap-card layout */
+.monad-card { border-color: #00e5ff; box-shadow: 0 0 10px rgba(0,229,255,0.35), inset 0 0 12px rgba(110,60,255,0.2); }
+.monad-card:hover { box-shadow: 0 0 16px #00e5ff, 0 0 22px rgba(110,60,255,0.5), inset 0 0 14px rgba(0,255,255,0.25); }
+.monad-card-img { flex-shrink: 0; width: 96px; height: auto; align-self: flex-start; border-radius: 6px; display: block; box-shadow: 0 0 8px #00e5ff; }
+.monad-card .poap-quote { border-left-color: #00e5ff; color: #bfeaff; }
+.monad-card .poap-pill { border-color: #00e5ff; background: rgba(0,229,255,0.12); color: #bfeaff; }
+
 /* ========== publications ========== */
 .module-head .head-link {
   float: right;

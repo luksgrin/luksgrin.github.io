@@ -108,7 +108,17 @@ function renderGuestbookFromIssues(issues) {
   document.querySelectorAll(".comment.gh-comment").forEach(function (n) { n.remove(); });
   if (!issues || !issues.length) return;
 
-  var real = issues.filter(function (i) { return !i.pull_request; });
+  // a signer without write access to this repo cannot apply the guestbook
+  // label from the pre-filled issue URL, so entries arrive unlabelled. accept
+  // an issue if it carries the label OR its title has the [guestbook] prefix,
+  // which keeps plain bug reports (no label, no prefix) out of the book.
+  var real = issues.filter(function (i) {
+    if (i.pull_request) return false;
+    var labelled = (i.labels || []).some(function (l) {
+      return (typeof l === "string" ? l : l && l.name) === GB_LABEL;
+    });
+    return labelled || /^\[guestbook\]/i.test(i.title || "");
+  });
 
   // compute palettes for every entry in parallel, then render synchronously
   return Promise.all(real.map(function (issue) {
@@ -142,9 +152,9 @@ function renderGuestbookFromIssues(issues) {
 }
 
 function loadGuestbook() {
+  // fetch unfiltered; renderGuestbookFromIssues decides what counts as an entry.
   var url = "https://api.github.com/repos/" + GB_REPO +
-            "/issues?labels=" + encodeURIComponent(GB_LABEL) +
-            "&state=all&sort=created&direction=desc&per_page=30";
+            "/issues?state=all&sort=created&direction=desc&per_page=30";
   fetch(url, { headers: { "Accept": "application/vnd.github+json" } })
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(renderGuestbookFromIssues)
